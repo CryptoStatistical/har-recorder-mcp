@@ -484,6 +484,7 @@ export class RecordingManager {
   async listRecordings(): Promise<unknown> {
     const entries = await readIndex();
     return {
+      directory: recordingRoot(),
       activeRecordingId: this.session?.status === "recording" ? this.session.id : undefined,
       browserOpen: !!this.session,
       count: entries.length,
@@ -614,6 +615,46 @@ export class RecordingManager {
     await deleteRecording(idx.dir);
     log(`deleted [${idx.id}] → ${idx.dir}`);
     return { deleted: true, recordingId: idx.id };
+  }
+
+  /**
+   * Permanently delete saved recordings from the configured recording root.
+   * The live recording is always preserved. When olderThanDays is supplied,
+   * only entries started on or before that cutoff are removed.
+   */
+  async clearRecordings(olderThanDays?: number): Promise<{
+    directory: string;
+    deletedCount: number;
+    deletedRecordingIds: string[];
+    keptRecordingIds: string[];
+  }> {
+    if (olderThanDays !== undefined && (!Number.isFinite(olderThanDays) || olderThanDays < 0)) {
+      throw new Error("olderThanDays must be a non-negative number.");
+    }
+
+    const activeId = this.activeRecordingId();
+    const cutoff = olderThanDays === undefined ? undefined : Date.now() - olderThanDays * 24 * 60 * 60 * 1000;
+    const entries = await readIndex();
+    const deletedRecordingIds: string[] = [];
+    const keptRecordingIds: string[] = [];
+
+    for (const entry of entries) {
+      const startedAt = Date.parse(entry.startedAt);
+      const oldEnough = cutoff === undefined || (Number.isFinite(startedAt) && startedAt <= cutoff);
+      if (entry.id === activeId || !oldEnough) {
+        keptRecordingIds.push(entry.id);
+        continue;
+      }
+      await this.deleteRecording(entry.id);
+      deletedRecordingIds.push(entry.id);
+    }
+
+    return {
+      directory: recordingRoot(),
+      deletedCount: deletedRecordingIds.length,
+      deletedRecordingIds,
+      keptRecordingIds,
+    };
   }
 
   async dispose(): Promise<void> {

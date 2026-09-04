@@ -224,6 +224,8 @@ Windows (PowerShell): `cmd /c copy /b <name>.zip.001+<name>.zip.002 <name>.zip`.
 | `mark_checkpoint` | Marks a step (e.g. "login done"). `{ label, recordingId? }` |
 | `stop_recording` | Assembles HAR + zip + summary + cookie jar; splits the zip into ≤20 MB parts (`.zip.001…`) when it is large and returns a `transfer` block to rejoin them. `{ recordingId? }` |
 | `list_recordings` | Lists known recordings. |
+| `delete_recording` | Permanently deletes one saved recording; refuses the active one. `{ recordingId }` |
+| `clear_recordings` | Permanently clears inactive recordings; optionally only old ones. `{ confirm: true, olderThanDays? }` |
 | `list_requests` | Filterable summary list, without dumping the HAR. `{ recordingId, method?, status?, urlContains?, mimeType?, resourceType?, limit?, offset? }` |
 | `get_request` | Full HAR entry for a request (WebSocket frames in `_webSocketMessages`). `{ recordingId, index? \| requestId? \| urlContains? }` |
 | `get_cookies` | Cookie jar (http-only included), filterable by domain. `{ recordingId, domain? }` |

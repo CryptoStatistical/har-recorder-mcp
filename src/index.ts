@@ -115,6 +115,33 @@ server.registerTool(
 );
 
 server.registerTool(
+  "delete_recording",
+  {
+    title: "Delete recording",
+    description:
+      "Permanently delete one saved recording from disk, including its HAR, cookies, summary and ZIP files. Refuses to delete the active recording.",
+    inputSchema: {
+      recordingId: z.string().describe("ID returned by list_recordings."),
+    },
+  },
+  async (args) => run(() => manager.deleteRecording(args.recordingId)),
+);
+
+server.registerTool(
+  "clear_recordings",
+  {
+    title: "Clear saved recordings",
+    description:
+      "Permanently delete saved recordings from the configured .recording directory. The active recording is always preserved. Requires confirm=true; optionally delete only recordings at least olderThanDays old.",
+    inputSchema: {
+      confirm: z.literal(true).describe("Must be true because deletion cannot be undone."),
+      olderThanDays: z.number().nonnegative().optional().describe("If set, delete only recordings at least this many days old. Omit to delete every inactive recording."),
+    },
+  },
+  async (args) => run(() => manager.clearRecordings(args.olderThanDays)),
+);
+
+server.registerTool(
   "list_requests",
   {
     title: "List requests",
