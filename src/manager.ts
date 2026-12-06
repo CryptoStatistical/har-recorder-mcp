@@ -196,7 +196,7 @@ export class RecordingManager {
       viewport: null,
       acceptDownloads: true,
       // --remote-debugging-port=0 exposes the CDP endpoint our RawCdp connects to.
-      args: ["--disable-blink-features=AutomationControlled", "--remote-debugging-port=0"],
+      args: ["--remote-debugging-port=0"],
     };
     const channels = channel ? [channel] : ["chrome", undefined];
     let lastErr: unknown;
