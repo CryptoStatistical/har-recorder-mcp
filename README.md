@@ -290,6 +290,20 @@ to point it at a different `.recording/` location.
 
 ## US ISM data from Trading Economics
 
+The public-chart workflow opens each known ISM chart in Chrome, selects 10Y
+and reads the series returned to the page. It requires the project dependencies
+and Google Chrome. No Trading Economics API subscription or credentials are
+required. Alternatively, read the 10Y responses already present in a saved HAR
+by passing `--har /path/to/session.har`.
+
+```bash
+node scripts/ism-public-charts.mjs > ism-public-history.json
+```
+
+The JSON identifies the source pages, observations, and coverage for all 22
+requested series. A missing public chart, blocked request, or absent HAR entry
+is reported per series. Exit code 2 indicates partial results.
+
 The standalone Node.js 18+ script requests up to 10 years of monthly history
 using the [Trading Economics historical API](https://docs.tradingeconomics.com/indicators/historical/).
 Set `TRADING_ECONOMICS_API_KEY` in your environment to your own API credentials.
