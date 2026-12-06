@@ -191,6 +191,8 @@ export class RecordingManager {
       // Headful by default (the whole point is a real, user-driven session).
       // HAR_RECORDER_HEADLESS=1 forces headless — handy for CI / pipeline tests.
       headless: process.env.HAR_RECORDER_HEADLESS === "1",
+      // Playwright otherwise adds --no-sandbox, which triggers a Chrome warning.
+      chromiumSandbox: true,
       viewport: null,
       acceptDownloads: true,
       // --remote-debugging-port=0 exposes the CDP endpoint our RawCdp connects to.
