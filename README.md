@@ -288,6 +288,27 @@ reachable off loopback. Set `HAR_RECORDER_UI_PORT` to change the port,
 `HAR_RECORDER_UI_NO_OPEN=1` to not auto-open the browser, and `HAR_RECORDER_ROOT`
 to point it at a different `.recording/` location.
 
+## US ISM data from Trading Economics
+
+The standalone Node.js 18+ script requests up to 10 years of monthly history
+using the [Trading Economics historical API](https://docs.tradingeconomics.com/indicators/historical/).
+Set `TRADING_ECONOMICS_API_KEY` in your environment to your own API credentials.
+The default user-agent identifies Chrome on macOS and can be set with
+`--user-agent`.
+
+```bash
+node scripts/ism-history.mjs --years 10 > ism-history.csv 2> ism-coverage.json
+```
+
+By default the window ends in the previous calendar month. Set
+`--through YYYY-MM` for a reproducible window. The CSV has one row per month,
+with a headline PMI and 10 subindex columns per sector. The coverage report lists
+series absent from the account catalog and months without data. Blank CSV
+cells represent missing observations. Exit code 2 means the CSV was produced
+with incomplete coverage. Exit code 1 means the request failed or no data was
+available. Coverage depends on the series and permissions available to your
+account.
+
 ## Development
 
 ```bash
